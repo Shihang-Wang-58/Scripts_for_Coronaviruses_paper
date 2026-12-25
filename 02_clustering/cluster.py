@@ -55,6 +55,10 @@ def main():
     archive = Path(__file__).with_name("clusters.csv")
     with archive.open(encoding="utf-8", newline="") as f:
         archived = {r["record_id"]: int(r["cluster"]) for r in csv.DictReader(f)}
+    # FASTA conversion uses the first token of each header.
+    short_ids = {key.split()[0]: label for key, label in archived.items()}
+    if set(names) != archived.keys() and len(short_ids) == len(archived):
+        archived = short_ids
     if set(names) == archived.keys():
         ari = adjusted_rand_score([archived[k] for k in names], labels)
         print(f"Adjusted Rand index against archived labels = {ari:.6f}")

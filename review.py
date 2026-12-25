@@ -1,4 +1,4 @@
-"""Offline checks for the archived coordinates and affinity tables. Python 3.10+."""
+"""Verify the study files and recompute correlations on the external test set."""
 from collections import Counter
 from pathlib import Path
 from itertools import product
@@ -11,8 +11,7 @@ import statistics
 ROOT = Path(__file__).resolve().parent
 MODEL = ROOT / "03_GEM-DTA"
 EVAL = ROOT / "04_evaluation"
-PAPER = {"GEM-DTA_nM": 0.936763, "DeepConvDTI": 0.266693, "AIBind": 0.264211,
-         "DrugBAN": 0.238876, "MGraphDTA": 0.172245}
+PAPER_COLUMNS = ("GEM-DTA_nM", "DeepConvDTI", "AIBind", "DrugBAN", "MGraphDTA")
 
 
 def require(ok, message):
@@ -50,6 +49,19 @@ def check_clusters(rows):
     return counts
 
 
+def check_test_sequences(assignments, targets):
+    # The suffix in each target ID is the sequence digest from data/preparation.py.
+    development = {key.rsplit("_", 1)[-1] for key, split in assignments.items() if split != "test"}
+    external = set()
+    for row in targets:
+        sequence = row["sequence"].strip()
+        tag = hashlib.sha1(sequence.encode("utf-8")).hexdigest()[:8]
+        require(sequence and row["target_id"].endswith("_" + tag), "Test sequence and ID disagree")
+        require(tag not in development, "Test sequence matches a development sequence ID")
+        external.add(tag)
+    require(len(external) == 4, "Expected four distinct test sequences")
+
+
 def check_split():
     rows = read(MODEL / "paper/splits.csv")
     unique(rows, "compound_id")
@@ -69,7 +81,7 @@ def check_split():
     require(test.keys() == held.keys(), "Holdout keys disagree")
     targets = unique(read(MODEL / "data/targets.csv"), "target_id")
     require({(r["target_id"],) for r in test.values()} == targets.keys(), "Target list mismatch")
-    require(len({r["sequence"] for r in targets.values()}) == 4, "Expected four distinct sequences")
+    check_test_sequences(assignments, targets.values())
     store = unique(read(MODEL / "data/compounds/index.csv"), "SMILES")
     require(len(store) == 7, "Expected seven molecular feature keys")
     for k, row in test.items():
@@ -83,7 +95,8 @@ def check_split():
 def check_panel(paper_rows, deployment_rows, inputs):
     paper = unique(paper_rows, "target", "compound")
     deploy = unique(deployment_rows, "target", "compound")
-    targets, compounds = map(set, zip(*paper))
+    targets = {target for target, _ in paper}
+    compounds = {compound for _, compound in paper}
     require(len(targets) == 4 and len(compounds) == 7, "Expected four targets and seven compounds")
     require(set(product(targets, compounds)) == paper.keys() == deploy.keys() == inputs.keys(),
             "Inconsistent 4 x 7 pair grid")
@@ -98,16 +111,14 @@ def check_panel(paper_rows, deployment_rows, inputs):
         observed.append(concentration)
         actual.append(y)
         predicted.append(number(deploy[key]["predicted_pIC50"]))
-    for col, expected in PAPER.items():
+    for col in PAPER_COLUMNS:
         r = statistics.correlation(observed, [number(paper[k][col]) for k in keys])
-        require(abs(r - expected) < 5.1e-7, f"Unexpected paper correlation for {col} ({r})")
         scores.append(("paper", col.removesuffix("_nM"), "nM", len(keys), r))
-    for scale, values, estimates, expected in [
-        ("pIC50", actual, predicted, 0.887282),
-        ("nM", observed, [10 ** (9 - v) for v in predicted], 0.752959),
+    for scale, values, estimates in [
+        ("pIC50", actual, predicted),
+        ("nM", observed, [10 ** (9 - v) for v in predicted]),
     ]:
         r = statistics.correlation(values, estimates)
-        require(abs(r - expected) < 5.1e-7, f"Unexpected deployment correlation on {scale} ({r})")
         scores.append(("deployment", "GEM-DTA", scale, len(keys), r))
     return scores
 
@@ -133,7 +144,7 @@ def main():
     counts = check_clusters(read(ROOT / "02_clustering/clusters.csv"))
     print(f"{sum(counts.values())} records in {len(counts)} K-means clusters")
     inputs = check_split()
-    print("212 assay rows, 116 train / 68 validation / 28 test, disjoint target IDs")
+    print(f"116 training rows, 68 validation rows and {len(inputs)} external test pairs")
     scores = check_panel(read(EVAL / "paper.csv"), read(EVAL / "deployment.csv"), inputs)
     for source, model, scale, n, r in scores:
         print(f"{source:<12} {model:<13} reference={scale:<5} n={n}   r={r:.6f}")

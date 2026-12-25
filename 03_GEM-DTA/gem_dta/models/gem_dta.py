@@ -82,12 +82,7 @@ class FastProteinBranch(nn.Module):
 
 
 class ESMProteinBranch(nn.Module):
-    """Optional HuggingFace ESM2 branch with optional PEFT LoRA.
-
-    This branch is intentionally lazy-imported so fast mode does not require
-    transformers or peft. The training scripts primarily target fast mode with
-    precomputed embeddings for reproducible HPC runs.
-    """
+    """ESM-2 encoder with optional LoRA adapters."""
 
     def __init__(self, cfg: GEMDTAConfig) -> None:
         super().__init__()
@@ -95,7 +90,7 @@ class ESMProteinBranch(nn.Module):
             from transformers import AutoModel
         except ImportError as exc:
             raise ImportError(
-                "Full ESM mode requires transformers. Install optional deps from requirements.txt."
+                "Full ESM mode requires transformers from requirements-extraction.txt."
             ) from exc
 
         self.esm = AutoModel.from_pretrained(cfg.esm_model_name)

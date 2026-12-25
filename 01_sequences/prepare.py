@@ -1,4 +1,4 @@
-"""Validate a recovered protein FASTA and convert representatives to an embedding input table."""
+"""Validate a protein FASTA and write the representative sequences as CSV."""
 import argparse
 import csv
 from pathlib import Path

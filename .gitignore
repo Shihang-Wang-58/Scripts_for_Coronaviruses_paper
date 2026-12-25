@@ -1,4 +1,4 @@
-# Local analyses, environments and unpublished inputs
+# Local files
 __pycache__/
 *.py[cod]
 .venv/
@@ -11,6 +11,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 work/
+/figures/
 outputs/
 data/raw/
 data/features/

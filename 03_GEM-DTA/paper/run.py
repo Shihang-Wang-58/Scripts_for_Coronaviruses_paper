@@ -62,7 +62,7 @@ def fit(model, splits, args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     action = ap.add_mutually_exclusive_group(required=True)
-    action.add_argument("--check", action="store_true", help="Check feature shapes without trained weights")
+    action.add_argument("--check", action="store_true", help="Check the supplied pretrained weights and features")
     action.add_argument("--pretrained", type=Path, help="Pooled model state before fine-tuning")
     action.add_argument("--checkpoint", type=Path, help="Fine-tuned pooled state for the 28 test rows")
     ap.add_argument("--output", type=Path, default=HERE.parent / "outputs/pooled")
@@ -75,6 +75,8 @@ def main():
     splits, rows = data()
     model = build()
     if args.check:
+        state = torch.load(HERE / "pretrained.pt", map_location="cpu", weights_only=True)
+        model.load_state_dict(state, strict=True)
         model.eval()
         with torch.no_grad():
             for split, (p, l, y) in splits.items():

@@ -60,6 +60,7 @@ def main() -> None:
         raise KeyError(f"Input table does not contain key column {args.key_column!r}")
     key_series = df[args.key_column].astype(str)
     unique_df = df.loc[~key_series.duplicated()].reset_index(drop=True)
+    index_columns = list(dict.fromkeys([args.key_column, args.smiles_column]))
     if args.backend == "ecfp4":
         if args.smiles_column not in unique_df.columns:
             raise KeyError(f"Input table does not contain smiles column {args.smiles_column!r}")
@@ -70,7 +71,7 @@ def main() -> None:
             invalid_policy=args.invalid_policy,
             invalid_report=resolve_optional_output(args.invalid_report),
         )
-        index_df = unique_df[[args.key_column, args.smiles_column]].copy()
+        index_df = unique_df[index_columns].copy()
     elif args.backend == "table":
         prefix = args.feature_prefix or _infer_prefix(unique_df.columns.tolist())
         feature_columns = [col for col in unique_df.columns if str(col).startswith(prefix)]
@@ -88,7 +89,7 @@ def main() -> None:
             repo_root=(PROJECT_ROOT / args.geminimol_repo).resolve(),
             model_path=_require_path(args.geminimol_model),
         )
-        index_df = unique_df[[args.key_column, args.smiles_column]].copy()
+        index_df = unique_df[index_columns].copy()
 
     features = cast_features(features, backend=args.backend, store_dtype=args.store_dtype)
     index_df = index_df.reset_index(drop=True)
@@ -121,22 +122,8 @@ def encode_with_geminimol(
     sys.path.insert(0, str(repo_pkg))
     try:
         from model.GeminiMol import GeminiMol
-    except OSError as exc:
-        raise RuntimeError(
-            "Failed to import GeminiMol dependencies. This usually means the current DGL/CUDA runtime "
-            "does not match the installed GeminiMol stack. GeminiMol's upstream environment expects "
-            "torch==1.13.1+cu116, dgl==1.1.1+cu116, dgllife==0.3.2, and a visible CUDA 11 runtime. "
-            "If you see 'libcudart.so.11.0' missing, first check whether it exists under "
-            "$CONDA_PREFIX/lib and then export LD_LIBRARY_PATH=$CONDA_PREFIX/lib:$LD_LIBRARY_PATH. "
-            "In practice, using a separate conda environment just for GeminiMol feature extraction is "
-            "the most reliable option."
-        ) from exc
-    except ImportError as exc:
-        raise RuntimeError(
-            "GeminiMol Python dependencies are incomplete. Please install the GeminiMol stack "
-            "(dgl, dglgo, dgllife, and the matching torch/CUDA build) before running "
-            "compound feature extraction with backend=geminimol."
-        ) from exc
+    except (ImportError, OSError) as exc:
+        raise RuntimeError("Could not load GeminiMol. Check the package path and DGL/CUDA dependencies.") from exc
 
     encoder = GeminiMol(
         str(model_path),

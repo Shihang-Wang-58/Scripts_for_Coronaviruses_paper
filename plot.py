@@ -1,4 +1,4 @@
-"""Render a review figure from the archived tables, without model inference."""
+"""Plot sequence clusters and affinity predictions from the study tables."""
 from collections import defaultdict
 from pathlib import Path
 import argparse
@@ -15,12 +15,14 @@ from review import ROOT, EVAL, read, check_clusters, check_panel, check_split
 def plot_profiles(output):
     names = {"CCoV": "CCoV-HuPn-2018", "Jingmen": "Jingmen CoV",
              "Longquan": "Longquan CoV", "Wenzhou": "Wenzhou CoV"}
-    labels = {"SWDO407": "SWD0407", "WU04": "WU-04"}
-    rows = read(EVAL / "paper.csv")
+    labels = {"nirmatrelvir": "Nirmatrelvir", "ibuzatrelvir": "Ibuzatrelvir",
+              "simnotrelvir": "Simnotrelvir", "leritrelvir": "Leritrelvir",
+              "ensitrelvir": "Ensitrelvir", "SWDO407": "SWD0407", "WU04": "WU-04"}
+    rows = {(r["target"], r["compound"]): r for r in read(EVAL / "paper.csv")}
     fig, panels = plt.subplots(2, 2, figsize=(11, 6.7), sharex=True, sharey=True)
-    fig.subplots_adjust(left=.08, right=.975, top=.835, bottom=.205, wspace=.12, hspace=.39)
+    fig.subplots_adjust(left=.08, right=.975, top=.835, bottom=.165, wspace=.12, hspace=.39)
     for ax, (target, name) in zip(panels.flat, names.items(), strict=True):
-        subset = [r for r in rows if r["target"] == target]
+        subset = [rows[target, compound] for compound in labels]
         x = list(range(len(subset)))
         for key, label, color, marker in [("observed_nM", "Reference", "#275d97", "o"),
                                           ("GEM-DTA_nM", "GEM-DTA", "#c0552d", "s")]:
@@ -29,15 +31,11 @@ def plot_profiles(output):
         ax.set_title(name, loc="left", fontsize=11, fontweight="bold", pad=9)
         ax.set_ylim(-5.5, -1.35)
         ax.grid(axis="y", color="#dfebef")
-        ax.set_xticks(x, [labels.get(r["compound"], r["compound"]).capitalize()
-                          if r["compound"] not in labels else labels[r["compound"]] for r in subset],
-                      rotation=27, ha="right", fontsize=9)
+        ax.set_xticks(x, list(labels.values()), rotation=27, ha="right", fontsize=9)
     fig.text(.08, .943, "Affinity scores across the test panel", fontsize=16, weight="bold")
     fig.legend(*panels[0, 0].get_legend_handles_labels(), loc="upper right", ncols=2,
                bbox_to_anchor=(.974, .985), frameon=False)
     fig.text(.023, .52, "−log₁₀(IC₅₀ in nM)", rotation=90, va="center", fontsize=11)
-    fig.text(.08, .028, "WU-04 for Jingmen and Longquan uses the archived numeric scores. Table S1 reports both as >100 µM.",
-             fontsize=9, color="#526879")
     fig.savefig(output, dpi=160, facecolor="white")
     plt.close(fig)
 

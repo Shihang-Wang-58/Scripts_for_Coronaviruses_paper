@@ -62,6 +62,8 @@ class GEMDTATrainer:
         self.use_tqdm = train_cfg.show_progress and sys.stderr.isatty()
 
     def fit(self, loaders: dict[str, DataLoader]) -> dict[str, float]:
+        if "val" not in loaders:
+            raise ValueError("Model selection requires a separate validation split.")
         no_improve = 0
         history: list[dict[str, Any]] = []
         split_summaries = ", ".join(f"{split}={len(loader.dataset)}" for split, loader in loaders.items())
@@ -71,7 +73,7 @@ class GEMDTATrainer:
         )
         for epoch in range(1, self.train_cfg.epochs + 1):
             train_logs = self.train_one_epoch(loaders["train"], epoch=epoch)
-            val_metrics = self.evaluate(loaders.get("val", loaders["train"]), split="val", epoch=epoch)
+            val_metrics = self.evaluate(loaders["val"], split="val", epoch=epoch)
             row = {"epoch": epoch, **train_logs, **{f"val_{k}": v for k, v in val_metrics.items()}}
             history.append(row)
             pd.DataFrame(history).to_csv(self.output_dir / "history.csv", index=False)
