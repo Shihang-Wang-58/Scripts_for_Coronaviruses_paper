@@ -1,0 +1,13 @@
+base_config: default.yaml
+run_name: review_geminimol
+data:
+  path: data/test.csv
+  duplicate_aggregation: none
+  compound_backend: geminimol
+  compound_feature_store: data/compounds
+  prot_feature_root: outputs/test_embeddings
+  batch_size: 4
+  pin_memory: false
+model:
+  mol_dim: 2048
+  prot_dim: 2560

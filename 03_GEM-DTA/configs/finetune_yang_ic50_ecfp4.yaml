@@ -1,0 +1,22 @@
+base_config: default.yaml
+run_name: finetune_yang_ic50_ecfp4
+
+data:
+  path: data/processed/mpro/yang_ic50_trainval_interactions.csv
+  y_transform: already_pic50
+  split_column: split
+  compound_backend: ecfp4
+  compound_feature_key: smiles
+  compound_feature_store: data/features/compounds/yang_ecfp4
+  prot_feature_root: data/features/proteins/mpro_yang_esm2_3b
+  batch_size: 128
+
+train:
+  epochs: 100
+  lr_finetune: 0.00005
+  patience: 15
+  rank_group_key: target_id
+
+finetune:
+  pretrained_checkpoint: outputs/pretrain_bindingdb_ecfp4/best.ckpt
+  freeze_backbone: true

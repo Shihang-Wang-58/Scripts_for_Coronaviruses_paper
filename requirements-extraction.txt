@@ -1,0 +1,4 @@
+-r requirements.txt
+# Optional feature extraction
+transformers>=4.38,<5
+rdkit>=2023.9

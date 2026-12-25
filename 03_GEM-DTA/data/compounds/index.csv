@@ -1,0 +1,8 @@
+SMILES,row_idx
+CN1C=C2C=C(C(=CC2=N1)Cl)NC3=NC(=O)N(C(=O)N3CC4=CC(=C(C=C4F)F)F)CC5=NN(C=N5)C,0
+C1CCC(CC1)[C@@H](C(=O)N2C[C@@H]3CCC[C@@H]3[C@H]2C(=O)N[C@@H](C[C@@H]4CCNC4=O)C(=O)C(=O)NC5CCCC5)NC(=O)C(F)(F)F,1
+CC1([C@@H]2[C@H]1[C@H](N(C2)C(=O)[C@H](C(C)(C)C)NC(=O)C(F)(F)F)C(=O)N[C@@H](C[C@@H]3CCNC3=O)C#N)C,2
+CC(C)(C)[C@@H](C(=O)N1C[C@@H](C[C@H]1C(=O)N[C@@H](C[C@@H]2CCNC2=O)C#N)C(F)(F)F)NC(=O)OC,3
+CC(C)(C)[C@H](C(=O)N1CC2(C[C@H]1C(=O)N[C@@H](C[C@@H]3CCNC3=O)C#N)SCCS2)NC(=O)C(F)(F)F,4
+N#Cc1ccc(Sc2c(Cn(c(=O)n3c4cncc(C)c4)c(Nc5c(Cl)cc(NN(C6)C)c6c5)nc3=O)cc(Cl)c(F)c2)cc1,5
+CNC(=O)c1c(c([N+]([O-])=O)cc(Br)c1)N[C@H](CCCC2)[C@H]2NC(=O)c3cncc(c34)cccc4,6

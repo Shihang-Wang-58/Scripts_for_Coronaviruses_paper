@@ -1,0 +1,7 @@
+{
+  "backend": "table",
+  "key_column": "SMILES",
+  "smiles_column": "SMILES",
+  "feature_dim": 2048,
+  "num_rows": 7
+}

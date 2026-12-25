@@ -1,0 +1,35 @@
+base_config: default.yaml
+run_name: toy
+
+data:
+  path: outputs/toy_data/toy.csv
+  y_transform: already_pic50
+  duplicate_aggregation: none
+  split_column: split
+  compound_backend: auto
+  batch_size: 8
+  num_workers: 0
+  pin_memory: false
+  require_residue_embeddings: false
+
+model:
+  mol_dim: auto
+  prot_dim: auto
+  d_model: 64
+  num_mol_tokens: 4
+  num_cross_layers: 1
+  num_heads: 4
+  dropout: 0.1
+  projection_dim: 32
+
+train:
+  epochs: 2
+  lr_pretrain: 0.0003
+  lr_finetune: 0.0002
+  patience: 3
+  mixed_precision: false
+
+loss:
+  lambda_rank: 0.1
+  lambda_con: 0.02
+  supcon_bins: 4

@@ -1,0 +1,93 @@
+seed: 42
+device: auto
+run_name: gem_dta
+output_root: outputs
+
+data:
+  path: data/processed/bindingdb/bindingdb_interactions.tsv
+  label_column:
+  y_transform: already_pic50
+  duplicate_aggregation: mean
+  split_column: split
+  split_strategy: target
+  split_key: target_id
+  val_ratio: 0.1
+  test_ratio: 0.1
+  batch_size: 16
+  num_workers: 0
+  pin_memory: true
+  compound_backend: auto
+  compound_feature_key: smiles
+  compound_feature_store:
+  compound_feature_path_column: geminimol_feat_path
+  ecfp4_radius: 2
+  ecfp4_bits: 2048
+  esm_layer: 36
+  mol_feature_prefixes:
+    - GM_
+    - FP_
+    - mol_feat_
+  prot_feature_prefixes:
+    - prot_feat_
+  protein_path_column: prot_embed_path
+  protein_path_template:
+  mol_feature_root:
+  prot_feature_root:
+  pocket_mask_root:
+  require_residue_embeddings: true
+  column_map: {}
+
+model:
+  mol_dim: auto
+  prot_dim: auto
+  d_model: 512
+  num_mol_tokens: 8
+  num_cross_layers: 2
+  num_heads: 8
+  dropout: 0.1
+  protein_mode: fast
+  esm_model_name: facebook/esm2_t36_3B_UR50D
+  use_lora: false
+  lora_rank: 8
+  lora_alpha: 16
+  top_lora_layers: 6
+  projection_dim: 128
+
+loss:
+  lambda_rank: 0.2
+  lambda_con: 0.05
+  supcon_bins: 5
+  supcon_temperature: 0.1
+  rank_min_delta: 0.0
+  rank_same_group_only: true
+
+train:
+  epochs: 100
+  lr_pretrain: 0.0001
+  lr_finetune: 0.00005
+  weight_decay: 0.0001
+  patience: 15
+  mixed_precision: true
+  grad_accum_steps: 1
+  rank_group_key: target_id
+  save_predictions: true
+
+finetune:
+  pretrained_checkpoint:
+  freeze_backbone: true
+  trainable_modules:
+    - cross_blocks
+    - fusion
+    - pocket_attention
+    - affinity_head
+    - uncertainty_head
+    - projection_head
+
+ablations:
+  no_lora: false
+  no_pocket_prior: false
+  no_cross_attention: false
+  no_ranking_loss: false
+  no_contrastive_loss: false
+  global_only_protein: false
+  local_only_protein: false

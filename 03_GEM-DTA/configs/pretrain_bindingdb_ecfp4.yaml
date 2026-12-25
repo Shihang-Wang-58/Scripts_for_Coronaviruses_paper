@@ -1,0 +1,18 @@
+base_config: default.yaml
+run_name: pretrain_bindingdb_ecfp4
+
+data:
+  path: data/processed/bindingdb/bindingdb_interactions.tsv
+  split_column: split
+  y_transform: already_pic50
+  compound_backend: ecfp4
+  compound_feature_key: smiles
+  compound_feature_store: data/features/compounds/bindingdb_ecfp4
+  prot_feature_root: data/features/proteins/bindingdb_esm2_3b
+  batch_size: 512
+
+train:
+  epochs: 100
+  lr_pretrain: 0.0001
+  patience: 15
+  save_predictions: false

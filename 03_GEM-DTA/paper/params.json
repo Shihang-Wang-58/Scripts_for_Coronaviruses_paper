@@ -1,0 +1,9 @@
+{
+  "pro_dim": 2560,
+  "lig_dim": 2048,
+  "hidden_dim": 1024,
+  "dropout_rate": 0.1,
+  "output_dim": 1,
+  "activation": "ReLU",
+  "nhead": 8
+}
